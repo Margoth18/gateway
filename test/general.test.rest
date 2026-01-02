@@ -1,0 +1,154 @@
+@host = http://localhost:4000
+
+
+//PACIENTES (Patients-MS)
+//RF-P1: Registrar paciente
+###
+
+POST {{host}}/patients
+Content-Type: application/json
+
+{
+    "dni": "78451236",
+    "full_name": "María López Sánchez",
+    "sex": "F",
+    "email": "maria.lopez@gmail.com"
+}
+###
+### RF-P2: Consultar paciente por ID
+GET {{host}}/patients/7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123
+
+### RF-P3: Listar pacientes
+GET {{host}}/patients
+
+### RF-P4: Actualizar datos del paciente
+PATCH {{host}}/patients/7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123
+Content-Type: application/json
+
+{
+    "email": "maria.nueva@gmail.com"
+}
+
+### RF-P5: Desactivar paciente
+DELETE {{host}}/patients/7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123
+
+###############################################
+# DOCTORES (Doctors-MS)
+###############################################
+
+### RF-D1: Registrar doctor
+POST {{host}}/doctors
+Content-Type: application/json
+
+{
+    "dni": "45678912",
+    "full_name": "Dr. Carlos Mendoza Ruiz",
+    "specialty": "Cardiología",
+    "email": "cmendoza@hospital.com"
+}
+
+### RF-D2: Consultar doctor por ID
+GET {{host}}/doctors/9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321
+
+### RF-D3: Listar doctores por especialidad
+GET {{host}}/doctors?specialty=Cardiología
+
+### RF-D4: Actualizar información del doctor
+PATCH {{host}}/doctors/9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321
+Content-Type: application/json
+
+{
+    "email": "carlos.mendoza@hospital.com"
+}
+
+### RF-D5: Desactivar doctor
+DELETE {{host}}/doctors/9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321
+
+###############################################
+# CITAS MÉDICAS (Appointments-MS)
+###############################################
+
+### RF-A1: Crear una cita médica (incluye RF-A2, RF-A3)
+POST {{host}}/appointments
+Content-Type: application/json
+
+{
+    "patient_id": "7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123",
+    "doctor_id": "9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321",
+    "date": "2026-08-05T10:00:00.000Z",
+    "specialty": "Cardiología"
+}
+
+### RF-A4: Consultar citas por paciente
+GET {{host}}/appointments/patient/7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123
+
+### RF-A5: Consultar citas por fecha
+GET {{host}}/appointments/date/2026-08-05
+
+### RF-A6: Cancelar una cita
+PATCH {{host}}/appointments/65f3a1b8c9e7d2a4b8c9e7d2/cancel
+
+### RF-A7: Reprogramar una cita
+PATCH {{host}}/appointments/65f3a1b8c9e7d2a4b8c9e7d2/reschedule
+Content-Type: application/json
+
+{
+    "date": "2026-08-06T14:00:00.000Z"
+}
+
+###############################################
+# HISTORIAL MÉDICO (MedicalRecords-MS)
+###############################################
+
+### RF-M1: Registrar un nuevo diagnóstico/tratamiento (incluye RF-M2)
+POST {{host}}/medical-records
+Content-Type: application/json
+
+{
+    "doctor_id": "9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321",
+    "patient_id": "7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123",
+    "date": "2026-08-05",
+    "diagnosis": "Hipertensión arterial en etapa inicial",
+    "treatment": "Dieta baja en sodio y control médico mensual"
+}
+
+### RF-M3: Consultar el historial clínico completo de un paciente
+GET {{host}}/medical-records/patient/7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123
+
+###############################################
+# PRUEBAS ADICIONALES (Validación de errores)
+###############################################
+
+### Intentar crear cita con paciente inexistente
+POST {{host}}/appointments
+Content-Type: application/json
+
+{
+    "patient_id": "00000000-0000-0000-0000-000000000000",
+    "doctor_id": "9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321",
+    "date": "2026-08-05T10:00:00.000Z",
+    "specialty": "Cardiología"
+}
+
+### Intentar crear cita con fecha pasada
+POST {{host}}/appointments
+Content-Type: application/json
+
+{
+    "patient_id": "7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123",
+    "doctor_id": "9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321",
+    "date": "2020-01-01T10:00:00.000Z",
+    "specialty": "Cardiología"
+}
+
+### Intentar crear historial médico con fecha futura
+POST {{host}}/medical-records
+Content-Type: application/json
+
+{
+    "doctor_id": "9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321",
+    "patient_id": "7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123",
+    "date": "2030-01-01",
+    "diagnosis": "Diagnóstico futuro",
+    "treatment": "Tratamiento futuro"
+}
