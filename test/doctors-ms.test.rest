@@ -1,0 +1,50 @@
+@host = http://localhost:3000
+@doctorId = 9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321
+
+### RF-D1: Registrar doctor válido
+POST {{host}}/doctors
+Content-Type: application/json
+
+{
+  "dni": "11223344",
+  "full_name": "Dra. Elena Rodríguez",
+  "specialty": "Pediatría",
+  "email": "erodriguez@hospital.com"
+}
+
+### RF-D1: Registrar doctor con especialidad nueva
+POST {{host}}/doctors
+Content-Type: application/json
+
+{
+  "dni": "55667788",
+  "full_name": "Dr. Roberto Jiménez",
+  "specialty": "Neurología",
+  "email": "rjimenez@hospital.com"
+}
+
+### RF-D2: Consultar doctor existente
+GET {{host}}/doctors/{{doctorId}}
+
+### RF-D3: Listar doctores de Cardiología
+GET {{host}}/doctors?specialty=Cardiología
+
+### RF-D3: Listar doctores de Pediatría
+GET {{host}}/doctors?specialty=Pediatría
+
+### RF-D3: Listar doctores activos de Cardiología
+GET {{host}}/doctors?specialty=Cardiología&active=true
+
+### RF-D4: Actualizar especialidad del doctor
+PATCH {{host}}/doctors/{{doctorId}}
+Content-Type: application/json
+
+{
+  "specialty": "Cardiología Intervencionista"
+}
+
+### RF-D5: Desactivar doctor
+DELETE {{host}}/doctors/{{doctorId}}
+
+### Verificar que doctor desactivado no aparece en listados activos
+GET {{host}}/doctors?active=true

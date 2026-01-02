@@ -1,0 +1,77 @@
+@host = http://localhost:3000
+@patientId = 7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123
+@doctorId = 9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321
+@appointmentId = 67d8f7a3b1c9e8f5a2b3c4d5
+
+### RF-A1: Crear cita válida
+POST {{host}}/appointments
+Content-Type: application/json
+
+{
+  "patient_id": "{{patientId}}",
+  "doctor_id": "{{doctorId}}",
+  "date": "2026-09-10T14:30:00.000Z",
+  "specialty": "Cardiología"
+}
+
+### RF-A2/A3: Intentar crear cita con paciente inexistente (debería fallar)
+POST {{host}}/appointments
+Content-Type: application/json
+
+{
+  "patient_id": "00000000-0000-0000-0000-000000000000",
+  "doctor_id": "{{doctorId}}",
+  "date": "2026-09-10T15:00:00.000Z",
+  "specialty": "Cardiología"
+}
+
+### RF-A2/A3: Intentar crear cita con doctor inactivo (debería fallar)
+POST {{host}}/appointments
+Content-Type: application/json
+
+{
+  "patient_id": "{{patientId}}",
+  "doctor_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+  "date": "2026-09-10T16:00:00.000Z",
+  "specialty": "Cardiología"
+}
+
+### Regla D: Intentar crear cita con fecha pasada (debería fallar)
+POST {{host}}/appointments
+Content-Type: application/json
+
+{
+  "patient_id": "{{patientId}}",
+  "doctor_id": "{{doctorId}}",
+  "date": "2020-01-01T10:00:00.000Z",
+  "specialty": "Cardiología"
+}
+
+### RF-A4: Consultar citas del paciente
+GET {{host}}/appointments/patient/{{patientId}}
+
+### RF-A5: Consultar citas por fecha específica
+GET {{host}}/appointments/date/2026-09-10
+
+### RF-A5: Consultar citas por rango de fechas (usando query params)
+GET {{host}}/appointments?startDate=2026-09-01&endDate=2026-09-30
+
+### RF-A6: Cancelar cita existente
+PATCH {{host}}/appointments/{{appointmentId}}/cancel
+
+### Verificar estado cancelado
+GET {{host}}/appointments/{{appointmentId}}
+
+### RF-A7: Reprogramar cita cancelada
+PATCH {{host}}/appointments/{{appointmentId}}/reschedule
+Content-Type: application/json
+
+{
+  "date": "2026-09-11T09:00:00.000Z",
+  "status": "reprogramada"
+}
+
+### Listar todas las citas con diferentes estados
+GET {{host}}/appointments?status=agendada
+GET {{host}}/appointments?status=cancelada
+GET {{host}}/appointments?status=reprogramada

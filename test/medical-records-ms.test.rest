@@ -1,0 +1,69 @@
+@host = http://localhost:3000
+@patientId = 7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123
+@doctorId = 9f2c8a1e-6b4d-4c22-9f10-8c1e45a9d321
+@recordId = 8a9b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d
+
+### RF-M1: Registrar historial médico válido
+POST {{host}}/medical-records
+Content-Type: application/json
+
+{
+  "doctor_id": "{{doctorId}}",
+  "patient_id": "{{patientId}}",
+  "date": "2026-08-05",
+  "diagnosis": "Control rutinario - estado saludable",
+  "treatment": "Continuar con dieta balanceada y ejercicio moderado"
+}
+
+### RF-M1: Registrar otro historial para el mismo paciente
+POST {{host}}/medical-records
+Content-Type: application/json
+
+{
+  "doctor_id": "{{doctorId}}",
+  "patient_id": "{{patientId}}",
+  "date": "2026-09-15",
+  "diagnosis": "Resfriado común",
+  "treatment": "Reposo, líquidos y paracetamol cada 8 horas"
+}
+
+### Regla a: Intentar registrar historial para paciente inexistente (debería fallar)
+POST {{host}}/medical-records
+Content-Type: application/json
+
+{
+  "doctor_id": "{{doctorId}}",
+  "patient_id": "00000000-0000-0000-0000-000000000000",
+  "date": "2026-08-05",
+  "diagnosis": "Diagnóstico",
+  "treatment": "Tratamiento"
+}
+
+### Regla b: Intentar registrar historial con fecha futura (debería fallar)
+POST {{host}}/medical-records
+Content-Type: application/json
+
+{
+  "doctor_id": "{{doctorId}}",
+  "patient_id": "{{patientId}}",
+  "date": "2030-01-01",
+  "diagnosis": "Diagnóstico futuro",
+  "treatment": "Tratamiento futuro"
+}
+
+### RF-M3: Consultar historial completo del paciente
+GET {{host}}/medical-records/patient/{{patientId}}
+
+### Consultar historial por ID específico
+GET {{host}}/medical-records/{{recordId}}
+
+### Intentar modificar historial (debería fallar según regla c)
+PATCH {{host}}/medical-records/{{recordId}}
+Content-Type: application/json
+
+{
+  "diagnosis": "Diagnóstico modificado"
+}
+
+### Intentar eliminar historial (debería fallar según regla c)
+DELETE {{host}}/medical-records/{{recordId}}

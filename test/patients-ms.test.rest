@@ -1,0 +1,71 @@
+@host = http://localhost:3000
+@patientId = 7b2f3c4e-9b8f-4c12-a1d2-91f0d8c6e123
+
+### RF-P1: Registrar paciente válido
+POST {{host}}/patients
+Content-Type: application/json
+
+{
+  "dni": "12345678",
+  "full_name": "Ana García Pérez",
+  "sex": "F",
+  "email": "ana.garcia@gmail.com"
+}
+
+### RF-P1: Registrar paciente con email inválido (debería fallar)
+POST {{host}}/patients
+Content-Type: application/json
+
+{
+  "dni": "87654321",
+  "full_name": "Luis Martínez",
+  "sex": "M",
+  "email": "email-invalido"
+}
+
+### RF-P1: Registrar paciente sin campos obligatorios (debería fallar)
+POST {{host}}/patients
+Content-Type: application/json
+
+{
+  "full_name": "Pedro Sánchez"
+}
+
+### RF-P2: Consultar paciente existente
+GET {{host}}/patients/{{patientId}}
+
+### RF-P2: Consultar paciente inexistente (debería retornar 404)
+GET {{host}}/patients/00000000-0000-0000-0000-000000000000
+
+### RF-P3: Listar todos los pacientes
+GET {{host}}/patients
+
+### RF-P3: Listar solo pacientes activos
+GET {{host}}/patients?active=true
+
+### RF-P3: Listar solo pacientes inactivos
+GET {{host}}/patients?active=false
+
+### RF-P4: Actualizar email del paciente
+PATCH {{host}}/patients/{{patientId}}
+Content-Type: application/json
+
+{
+  "email": "nuevo.email@dominio.com"
+}
+
+### RF-P4: Actualizar múltiples campos
+PATCH {{host}}/patients/{{patientId}}
+Content-Type: application/json
+
+{
+  "full_name": "Nombre Actualizado",
+  "email": "actualizado@email.com",
+  "active": false
+}
+
+### RF-P5: Desactivar paciente (soft delete)
+DELETE {{host}}/patients/{{patientId}}
+
+### Intentar consultar paciente desactivado
+GET {{host}}/patients/{{patientId}}
